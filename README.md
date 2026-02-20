@@ -6,6 +6,18 @@ A full-stack demo application that simulates how a modern government agency coul
 
 ---
 
+## GDG Talk & Demo
+
+> This project was presented at **GDG Hudson Valley — February 2026** as a live coding demonstration of Agentic Engineering.
+
+[![Watch the GDG Talk on YouTube](https://img.youtube.com/vi/8vt3MCF_PoM/maxresdefault.jpg)](https://youtu.be/8vt3MCF_PoM)
+
+**[Watch on YouTube](https://youtu.be/8vt3MCF_PoM)** — full talk including live build walkthrough and Q&A
+
+**[Download Slides (PDF)](slides/CitizenConnect-GDG-Talk-Slides.pdf)** — deck used during the presentation
+
+---
+
 ## Live Demo
 
 > Animated recordings from the running application. GitHub renders WebP natively in all modern browsers.
