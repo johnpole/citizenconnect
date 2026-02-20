@@ -1,0 +1,73 @@
+package rules
+
+import com.example.dmv.model.FoodAssistanceApplication;
+import com.example.dmv.model.ApplicationStatus;
+
+rule "Food - Missing required data"
+    when
+        $app : FoodAssistanceApplication(
+            status == ApplicationStatus.PENDING,
+            householdSize <= 0 || reportedMonthlyIncome == null
+        )
+    then
+        $app.setStatus(ApplicationStatus.ADDITIONAL_INFO_REQUIRED);
+        $app.setFlagReason("Household size and income are required for eligibility.");
+        update($app);
+end
+
+rule "Food - Added by Antigravity - Prior denial plus other aid"
+    when
+        $app : FoodAssistanceApplication(
+            status == ApplicationStatus.PENDING,
+            hadPriorBenefitDenial == true,
+            receivesOtherAidPrograms == true,
+            reportedMonthlyIncome != null,
+            reportedMonthlyIncome >= 3000
+        )
+    then
+        $app.setStatus(ApplicationStatus.PENDING_REVIEW);
+        $app.setFlagReason("[Added by Antigravity demo rule] Prior denial + other aid + income >= 3000 triggers manual review.");
+        update($app);
+end
+
+rule "Food - Suspicious profile"
+    when
+        $app : FoodAssistanceApplication(
+            status == ApplicationStatus.PENDING,
+            hadPriorBenefitDenial == true,
+            reportedMonthlyIncome != null,
+            reportedMonthlyIncome >= 4500
+        )
+    then
+        $app.setStatus(ApplicationStatus.PENDING_REVIEW);
+        $app.setFlagReason("Prior denial plus high reported income requires worker review.");
+        update($app);
+end
+
+rule "Food - Eligible"
+    when
+        $app : FoodAssistanceApplication(
+            status == ApplicationStatus.PENDING,
+            householdSize > 0,
+            reportedMonthlyIncome != null,
+            reportedMonthlyIncome <= (2200 + (householdSize - 1) * 550)
+        )
+    then
+        $app.setStatus(ApplicationStatus.APPROVED);
+        $app.setFlagReason("Household size and monthly income are within threshold.");
+        update($app);
+end
+
+rule "Food - Income too high"
+    when
+        $app : FoodAssistanceApplication(
+            status == ApplicationStatus.PENDING,
+            householdSize > 0,
+            reportedMonthlyIncome != null,
+            reportedMonthlyIncome > (2200 + (householdSize - 1) * 550)
+        )
+    then
+        $app.setStatus(ApplicationStatus.REJECTED_UNDERAGE);
+        $app.setFlagReason("Reported monthly income exceeds current household threshold.");
+        update($app);
+end

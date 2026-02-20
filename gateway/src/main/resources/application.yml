@@ -1,0 +1,14 @@
+spring:
+  cloud:
+    gateway:
+      routes:
+        - id: backend_route
+          uri: http://localhost:8080
+          predicates:
+            - Path=/api/**
+        - id: frontend_route
+          uri: http://localhost:4200
+          predicates:
+            - Path=/**
+server:
+  port: 8081

@@ -1,0 +1,59 @@
+package rules
+
+import com.example.dmv.model.LicenseApplication;
+import com.example.dmv.model.ApplicationStatus;
+
+rule "License - Flag identity mismatch"
+    when
+        $app : LicenseApplication(status == ApplicationStatus.PENDING, age != officialAge)
+    then
+        $app.setStatus(ApplicationStatus.PENDING_REVIEW);
+        $app.setFlagReason("Identity mismatch detected between submitted profile and official records.");
+        update($app);
+end
+
+rule "License - Knowledge test below threshold"
+    when
+        $app : LicenseApplication(
+            status == ApplicationStatus.PENDING,
+            quizTotal > 0,
+            (quizScore * 100 / quizTotal) < 67
+        )
+    then
+        $app.setStatus(ApplicationStatus.PENDING_REVIEW);
+        $app.setFlagReason("Knowledge test score was below passing threshold (67%).");
+        update($app);
+end
+
+rule "License - Driving mini test failed"
+    when
+        $app : LicenseApplication(status == ApplicationStatus.PENDING, gamePassed == false)
+    then
+        $app.setStatus(ApplicationStatus.ADDITIONAL_INFO_REQUIRED);
+        $app.setFlagReason("Mini driving course test did not meet passing criteria. Retest required.");
+        update($app);
+end
+
+rule "License - Underage"
+    when
+        $app : LicenseApplication(status == ApplicationStatus.PENDING, officialAge < 18)
+    then
+        $app.setStatus(ApplicationStatus.REJECTED_UNDERAGE);
+        $app.setFlagReason("Official age is below minimum driving license eligibility.");
+        update($app);
+end
+
+rule "License - Approve"
+    when
+        $app : LicenseApplication(
+            status == ApplicationStatus.PENDING,
+            officialAge >= 18,
+            gamePassed == true,
+            quizTotal > 0,
+            (quizScore * 100 / quizTotal) >= 67
+        )
+    then
+        $app.setStatus(ApplicationStatus.APPROVED);
+        $app.setFlagReason("Identity, age, quiz, and driving test all passed.");
+        update($app);
+end

@@ -1,0 +1,44 @@
+package rules
+
+import com.example.dmv.model.TechSubsidyApplication;
+import com.example.dmv.model.ApplicationStatus;
+
+rule "TechSubsidy - Eligible"
+    when
+        $app : TechSubsidyApplication(
+            status == ApplicationStatus.PENDING,
+            applicant != null,
+            applicant.state != null && applicant.state.trim().toUpperCase() == "NY",
+            techOccupation != null,
+            techOccupation.toLowerCase().contains("developer") || techOccupation.toLowerCase().contains("engineer") || techOccupation.toLowerCase().contains("founder")
+        )
+    then
+        $app.setStatus(ApplicationStatus.APPROVED);
+        $app.setFlagReason("Applicant meets all Tech Subsidy criteria (NY State Resident and qualified Tech Occupation).");
+        update($app);
+end
+
+rule "TechSubsidy - Not a resident of NY state"
+    when
+        $app : TechSubsidyApplication(
+            status == ApplicationStatus.PENDING,
+            applicant == null || applicant.state == null || applicant.state.trim().toUpperCase() != "NY"
+        )
+    then
+        $app.setStatus(ApplicationStatus.REJECTED_UNDERAGE);
+        $app.setFlagReason("Must be a resident of New York state.");
+        update($app);
+end
+
+rule "TechSubsidy - Unqualified Tech Occupation"
+    when
+        $app : TechSubsidyApplication(
+            status == ApplicationStatus.PENDING,
+            applicant != null && applicant.state != null && applicant.state.trim().toUpperCase() == "NY",
+            techOccupation == null || !(techOccupation.toLowerCase().contains("developer") || techOccupation.toLowerCase().contains("engineer") || techOccupation.toLowerCase().contains("founder"))
+        )
+    then
+        $app.setStatus(ApplicationStatus.REJECTED_UNDERAGE);
+        $app.setFlagReason("Occupation must contain 'Developer', 'Engineer', or 'Founder'.");
+        update($app);
+end

@@ -1,0 +1,60 @@
+package rules
+
+import com.example.dmv.model.TravelSupportApplication;
+import com.example.dmv.model.ApplicationStatus;
+
+rule "Travel - Missing enrollment evidence"
+    when
+        $app : TravelSupportApplication(
+            status == ApplicationStatus.PENDING,
+            schoolName == null || schoolName.trim().isEmpty()
+            || studentId == null || studentId.trim().isEmpty()
+            || enrollmentDate == null
+        )
+    then
+        $app.setStatus(ApplicationStatus.ADDITIONAL_INFO_REQUIRED);
+        $app.setFlagReason("School name, student ID, and enrollment date are required.");
+        update($app);
+end
+
+rule "Travel - Enrollment date out of range"
+    when
+        $app : TravelSupportApplication(
+            status == ApplicationStatus.PENDING,
+            enrollmentDate != null
+        )
+        eval($app.getEnrollmentDate().isAfter(java.time.LocalDate.now())
+            || $app.getEnrollmentDate().isBefore(java.time.LocalDate.now().minusYears(6)))
+    then
+        $app.setStatus(ApplicationStatus.PENDING_REVIEW);
+        $app.setFlagReason("Enrollment date needs manual verification.");
+        update($app);
+end
+
+rule "Travel - Eligible"
+    when
+        $app : TravelSupportApplication(
+            status == ApplicationStatus.PENDING,
+            applicant.isStudent == true,
+            fullTimeStudent == true,
+            applicant.age <= 30,
+            schoolName != null,
+            schoolName.trim().length() > 1,
+            studentId != null,
+            studentId.trim().length() > 3,
+            enrollmentDate != null
+        )
+    then
+        $app.setStatus(ApplicationStatus.APPROVED);
+        $app.setFlagReason("Student travel criteria satisfied for enrollment, status, and age.");
+        update($app);
+end
+
+rule "Travel - Ineligible fallback"
+    when
+        $app : TravelSupportApplication(status == ApplicationStatus.PENDING)
+    then
+        $app.setStatus(ApplicationStatus.REJECTED_UNDERAGE);
+        $app.setFlagReason("Student travel criteria not fully met.");
+        update($app);
+end

@@ -1,0 +1,41 @@
+# OS
+.DS_Store
+
+# IDE
+.vscode/
+.idea/
+
+# Logs
+*.log
+
+# Secrets — never commit .env, always commit .env.example
+.env
+.env.*
+!.env.example
+
+# Runtime temp files
+.run/
+
+# Build artifacts
+backend/target/
+frontend/node_modules/
+frontend/.angular/
+frontend/dist/
+
+# Internal planning, talk prep, and AI tooling docs — not for public repo
+docs/
+ANTIGRAVITY_FEATURES.md
+ARCH_MODERN_SERVE.md
+ARCH_PLAN.md
+DEMO_SCRIPT.md
+GEMINI.md
+
+# Angular auto-generated boilerplate README
+frontend/README.md
+
+# Root-level generated index page (internal only)
+/index.html
+
+# Internal AI codegen tooling and scoring output
+.web-codegen-scorer/
+scorer-output/

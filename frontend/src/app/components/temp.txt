@@ -1,0 +1,10 @@
+import { Component, OnInit, inject } from '@angular/core';
+import { Router, ActivatedRoute } from '@angular/router';
+
+@Component({
+  selector: 'app-login-wrapper',
+  standalone: true,
+  template: `<app-login [portal]="portal"></app-login>`,
+  imports: [] // Note: Need to import LoginComponent here if not globally available, but using simpler approach below
+})
+export class LoginWrapperComponent {}

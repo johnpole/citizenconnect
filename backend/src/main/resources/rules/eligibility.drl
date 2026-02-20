@@ -1,0 +1,7 @@
+package rules
+
+// Rules are split into:
+// - rules/license-rules.drl
+// - rules/food-rules.drl
+// - rules/health-rules.drl
+// - rules/travel-rules.drl

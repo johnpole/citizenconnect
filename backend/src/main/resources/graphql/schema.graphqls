@@ -1,0 +1,28 @@
+type Query {
+    allApplications: [ProgramApplication]
+    flaggedApplications: [ProgramApplication]
+    applicantById(id: ID!): Applicant
+}
+
+type Applicant {
+    id: ID!
+    firstName: String
+    lastName: String
+    accountNumber: String
+    monthlyIncome: Float
+    age: Int
+}
+
+type ProgramApplication {
+    id: ID!
+    applicant: Applicant
+    status: String
+    programType: String
+    submissionDate: String
+    flagReason: String
+}
+
+type Mutation {
+    approveApplication(id: ID!): ProgramApplication
+    rejectApplication(id: ID!, reason: String!): ProgramApplication
+}

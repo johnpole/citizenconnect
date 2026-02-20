@@ -1,0 +1,58 @@
+package rules
+
+import com.example.dmv.model.HealthCareApplication;
+import com.example.dmv.model.ApplicationStatus;
+
+rule "Health - Conflicting pregnancy data"
+    when
+        $app : HealthCareApplication(
+            status == ApplicationStatus.PENDING,
+            pregnant == true,
+            gender != null,
+            gender.toUpperCase() == "MALE"
+        )
+    then
+        $app.setStatus(ApplicationStatus.PENDING_REVIEW);
+        $app.setFlagReason("Pregnancy selection conflicts with submitted gender and needs manual verification.");
+        update($app);
+end
+
+rule "Health - Eligible by priority condition"
+    when
+        $app : HealthCareApplication(
+            status == ApplicationStatus.PENDING,
+            pregnant == true
+            || hasDisability == true
+            || veteran == true
+            || applicant.age >= 65
+            || (applicant.monthlyIncome != null && applicant.monthlyIncome <= 3500)
+            || (minorInHousehold == true && applicant.monthlyIncome != null && applicant.monthlyIncome <= 4500)
+        )
+    then
+        $app.setStatus(ApplicationStatus.APPROVED);
+        $app.setFlagReason("Applicant matched at least one priority health coverage condition.");
+        update($app);
+end
+
+rule "Health - Additional income verification"
+    when
+        $app : HealthCareApplication(
+            status == ApplicationStatus.PENDING,
+            applicant.monthlyIncome != null,
+            applicant.monthlyIncome > 4500,
+            hasPreExistingConditions == true
+        )
+    then
+        $app.setStatus(ApplicationStatus.PENDING_REVIEW);
+        $app.setFlagReason("Income and risk indicators require extra verification for this program.");
+        update($app);
+end
+
+rule "Health - Ineligible fallback"
+    when
+        $app : HealthCareApplication(status == ApplicationStatus.PENDING)
+    then
+        $app.setStatus(ApplicationStatus.REJECTED_UNDERAGE);
+        $app.setFlagReason("Applicant did not meet current health care benefit criteria.");
+        update($app);
+end
